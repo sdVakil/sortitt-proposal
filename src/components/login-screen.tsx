@@ -22,11 +22,15 @@ export function LoginScreen() {
   const [email, setEmail] = useState(startSignup ? "" : demoEmail);
   const [password, setPassword] = useState(startSignup ? "" : demoPassword);
 
-  const intro = next?.startsWith("/jobs/")
-    ? "Sign in to open this job description."
-    : next?.startsWith("/profiles/")
-      ? "Sign in to open this freelancer profile."
-      : "Sign in to continue.";
+  const intro = next?.startsWith("/browse/jobs/")
+    ? "Sign in to see more job posts."
+    : next?.startsWith("/browse/profiles/")
+      ? "Sign in to see more freelancer profiles."
+      : next?.startsWith("/jobs/")
+        ? "Sign in to open this job description."
+        : next?.startsWith("/profiles/")
+          ? "Sign in to open this freelancer profile."
+          : "Sign in to continue.";
 
   function submitLogin(event: FormEvent) {
     event.preventDefault();

@@ -6,6 +6,7 @@ import { LogoMark } from "@/components/logo-mark";
 import {
   emptyNoteFor,
   loginHref,
+  seeMoreHref,
   matchPrompt,
   promptsFor,
   type Intent,
@@ -239,7 +240,7 @@ export function ProposalHome() {
                         ))}
                       </ul>
                       <Link
-                        href="/login"
+                        href={seeMoreHref(intent, active.id)}
                         className="mt-4 inline-flex h-11 items-center rounded-full bg-sortitt-orange px-5 text-sm font-semibold text-white"
                       >
                         See more
