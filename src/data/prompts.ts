@@ -1,0 +1,538 @@
+export type Domain =
+  | "Software Engineer"
+  | "Data Analyst"
+  | "Cyber Security Specialist";
+
+export type Intent = "hire" | "apply";
+
+export type ResultCard = {
+  title: string;
+  domain: Domain;
+  detail: string;
+  mark: string;
+  skills: string[];
+  price: string;
+  time: string;
+};
+
+export type PromptMatch = {
+  id: string;
+  label: string;
+  reply: string;
+  results: ResultCard[];
+};
+
+export const hirePrompts: PromptMatch[] = [
+  {
+    id: "software-project",
+    label: "I want to build a Software Project",
+    reply:
+      "Five software engineers matched to a new product build, ranked for web and product delivery.",
+    results: [
+      {
+        title: "Amina Rahman",
+        domain: "Software Engineer",
+        detail: "Ships web products from brief to release.",
+        mark: "AR",
+        skills: ["Product scoping", "React", "Next.js", "Release planning"],
+        price: "$90/hour",
+        time: "Starts in 5 days · 6–10 weeks",
+      },
+      {
+        title: "Leo Martins",
+        domain: "Software Engineer",
+        detail: "Backend systems and API design.",
+        mark: "LM",
+        skills: ["API design", "Node.js", "PostgreSQL", "System design"],
+        price: "$95/hour",
+        time: "Starts next week · 8 weeks",
+      },
+      {
+        title: "Priya Shah",
+        domain: "Software Engineer",
+        detail: "Full-stack product engineering.",
+        mark: "PS",
+        skills: ["TypeScript", "React", "Node.js", "Product engineering"],
+        price: "$80/hour",
+        time: "Available now · 4–12 weeks",
+      },
+      {
+        title: "Jonah Adeyemi",
+        domain: "Software Engineer",
+        detail: "SaaS platforms and third-party integrations.",
+        mark: "JA",
+        skills: ["SaaS architecture", "Integrations", "REST APIs", "Auth"],
+        price: "$100/hour",
+        time: "Starts in 1 week · 8–12 weeks",
+      },
+      {
+        title: "Elena Varga",
+        domain: "Software Engineer",
+        detail: "Frontend architecture and interface engineering.",
+        mark: "EV",
+        skills: ["Frontend architecture", "React", "Design systems", "Accessibility"],
+        price: "$85/hour",
+        time: "Starts in 3 days · 5–8 weeks",
+      },
+    ],
+  },
+  {
+    id: "landing-page",
+    label: "I want a Landing Page",
+    reply:
+      "Five software engineers who design and build marketing sites and launch pages.",
+    results: [
+      {
+        title: "Sofia Alvarez",
+        domain: "Software Engineer",
+        detail: "Marketing sites and product launch pages.",
+        mark: "SA",
+        skills: ["Marketing sites", "Landing pages", "Responsive layout", "Analytics"],
+        price: "$2,800 fixed",
+        time: "2–3 weeks",
+      },
+      {
+        title: "Hassan Iqbal",
+        domain: "Software Engineer",
+        detail: "Landing pages built to convert.",
+        mark: "HI",
+        skills: ["Conversion pages", "Page structure", "Next.js", "Tracking"],
+        price: "$3,200 fixed",
+        time: "3 weeks",
+      },
+      {
+        title: "Maya Chen",
+        domain: "Software Engineer",
+        detail: "Campaign pages and lightweight design systems.",
+        mark: "MC",
+        skills: ["Campaign pages", "Design systems", "CSS", "Component libraries"],
+        price: "$75/hour",
+        time: "Starts this week · 2–4 weeks",
+      },
+      {
+        title: "Oliver Grant",
+        domain: "Software Engineer",
+        detail: "Fast marketing sites in Next.js.",
+        mark: "OG",
+        skills: ["Next.js", "Performance", "SEO", "Marketing sites"],
+        price: "$2,400 fixed",
+        time: "10–14 days",
+      },
+      {
+        title: "Nadia Khoury",
+        domain: "Software Engineer",
+        detail: "Brand landing pages and CMS builds.",
+        mark: "NK",
+        skills: ["Headless CMS", "Brand pages", "Content modeling", "Next.js"],
+        price: "$3,500 fixed",
+        time: "3–4 weeks",
+      },
+    ],
+  },
+  {
+    id: "data-analyst",
+    label: "I need a Data Analyst",
+    reply: "Five data analysts matched to reporting, dashboards, and analysis.",
+    results: [
+      {
+        title: "Farah Qureshi",
+        domain: "Data Analyst",
+        detail: "Dashboards and executive reporting.",
+        mark: "FQ",
+        skills: ["Dashboards", "SQL", "Executive reporting", "Data visualization"],
+        price: "$70/hour",
+        time: "Starts in 4 days · 3–6 weeks",
+      },
+      {
+        title: "Samuel Okonkwo",
+        domain: "Data Analyst",
+        detail: "Product and growth analytics.",
+        mark: "SO",
+        skills: ["Growth analytics", "Funnels", "Retention", "SQL"],
+        price: "$75/hour",
+        time: "Available now · 4 weeks",
+      },
+      {
+        title: "Hana Suzuki",
+        domain: "Data Analyst",
+        detail: "SQL, warehouses, and KPI models.",
+        mark: "HS",
+        skills: ["SQL", "Data warehouses", "KPI models", "dbt"],
+        price: "$85/hour",
+        time: "Starts in 1 week · 6 weeks",
+      },
+      {
+        title: "Daniel Brooks",
+        domain: "Data Analyst",
+        detail: "Experiment analysis and forecasting.",
+        mark: "DB",
+        skills: ["Experiment analysis", "Forecasting", "Statistics", "SQL"],
+        price: "$80/hour",
+        time: "Starts next week · 3–5 weeks",
+      },
+      {
+        title: "Layla Mansour",
+        domain: "Data Analyst",
+        detail: "Operational reporting for growing teams.",
+        mark: "LM",
+        skills: ["Operational reporting", "SQL", "Stakeholder reporting", "KPI design"],
+        price: "$65/hour",
+        time: "Starts in 2 days · 4 weeks",
+      },
+    ],
+  },
+  {
+    id: "cyber-security",
+    label: "I need a Cyber Security Specialist",
+    reply:
+      "Five cyber security specialists matched to review, hardening, and risk work.",
+    results: [
+      {
+        title: "Omar Haddad",
+        domain: "Cyber Security Specialist",
+        detail: "Application security reviews.",
+        mark: "OH",
+        skills: ["Application security", "Code review", "OWASP", "Threat modeling"],
+        price: "$120/hour",
+        time: "Starts in 1 week · 2–3 weeks",
+      },
+      {
+        title: "Chloe Nguyen",
+        domain: "Cyber Security Specialist",
+        detail: "Cloud and identity hardening.",
+        mark: "CN",
+        skills: ["Cloud security", "Identity", "IAM", "Hardening"],
+        price: "$130/hour",
+        time: "Starts in 5 days · 3 weeks",
+      },
+      {
+        title: "Yusuf Demir",
+        domain: "Cyber Security Specialist",
+        detail: "Vulnerability assessment.",
+        mark: "YD",
+        skills: ["Vulnerability assessment", "Scanning", "Remediation plans", "Web apps"],
+        price: "$4,500 fixed",
+        time: "2 weeks",
+      },
+      {
+        title: "Rebecca Cole",
+        domain: "Cyber Security Specialist",
+        detail: "Security audits for web products.",
+        mark: "RC",
+        skills: ["Security audits", "Web products", "Control review", "Reporting"],
+        price: "$110/hour",
+        time: "Starts next week · 2–4 weeks",
+      },
+      {
+        title: "Karim Bensaid",
+        domain: "Cyber Security Specialist",
+        detail: "Risk review and control design.",
+        mark: "KB",
+        skills: ["Risk review", "Control design", "Assessment", "Reporting"],
+        price: "$115/hour",
+        time: "Starts in 1 week · 3 weeks",
+      },
+    ],
+  },
+];
+
+export const jobPrompts: PromptMatch[] = [
+  {
+    id: "job-software",
+    label: "I want a Software Project",
+    reply: "Five open software projects you can apply for.",
+    results: [
+      {
+        title: "Marketplace platform rebuild",
+        domain: "Software Engineer",
+        detail: "Harbor & Co · 8-week product build.",
+        mark: "HC",
+        skills: ["React", "Node.js", "PostgreSQL", "Product delivery"],
+        price: "$18,000 budget",
+        time: "8 weeks · starts in 2 weeks",
+      },
+      {
+        title: "Customer portal",
+        domain: "Software Engineer",
+        detail: "Northwind Labs · Web app for account holders.",
+        mark: "NL",
+        skills: ["Web apps", "Authentication", "React", "APIs"],
+        price: "$12,000 budget",
+        time: "6 weeks",
+      },
+      {
+        title: "Billing API",
+        domain: "Software Engineer",
+        detail: "Lumen Pay · Payments integration.",
+        mark: "LP",
+        skills: ["API design", "Payments", "Node.js", "Security"],
+        price: "$15,000 budget",
+        time: "7 weeks",
+      },
+      {
+        title: "Internal tools suite",
+        domain: "Software Engineer",
+        detail: "Fieldnote · Admin tools for an operations team.",
+        mark: "FN",
+        skills: ["Internal tools", "Admin UI", "Integrations", "TypeScript"],
+        price: "$9,500 budget",
+        time: "5 weeks",
+      },
+      {
+        title: "Companion app",
+        domain: "Software Engineer",
+        detail: "Kite Health · Product feature work.",
+        mark: "KH",
+        skills: ["Product features", "React", "APIs", "Web apps"],
+        price: "$11,000 budget",
+        time: "6 weeks",
+      },
+    ],
+  },
+  {
+    id: "job-landing",
+    label: "I want a Landing Page job",
+    reply: "Five landing-page projects open for applications.",
+    results: [
+      {
+        title: "Product launch page",
+        domain: "Software Engineer",
+        detail: "Brightpath · Launch site for a new product.",
+        mark: "BP",
+        skills: ["Landing pages", "Next.js", "Responsive design", "Analytics"],
+        price: "$3,500 budget",
+        time: "2 weeks",
+      },
+      {
+        title: "Campaign landing page",
+        domain: "Software Engineer",
+        detail: "Alto Studio · Paid-campaign page.",
+        mark: "AS",
+        skills: ["Campaign pages", "Conversion layout", "Tracking", "Next.js"],
+        price: "$2,800 budget",
+        time: "10 days",
+      },
+      {
+        title: "SaaS signup page",
+        domain: "Software Engineer",
+        detail: "Parcel · Signup and pricing page.",
+        mark: "PA",
+        skills: ["Signup flows", "Pricing pages", "Next.js", "Forms"],
+        price: "$4,200 budget",
+        time: "3 weeks",
+      },
+      {
+        title: "Event registration page",
+        domain: "Software Engineer",
+        detail: "Forum North · Registration flow.",
+        mark: "FN",
+        skills: ["Registration flows", "Forms", "Email hooks", "Next.js"],
+        price: "$2,200 budget",
+        time: "2 weeks",
+      },
+      {
+        title: "Pricing page redesign",
+        domain: "Software Engineer",
+        detail: "Copper Bank · Marketing page refresh.",
+        mark: "CB",
+        skills: ["Marketing pages", "Content layout", "Performance", "Next.js"],
+        price: "$3,000 budget",
+        time: "2 weeks",
+      },
+    ],
+  },
+  {
+    id: "job-data",
+    label: "I want Data Analyst work",
+    reply: "Five data analyst roles open for applications.",
+    results: [
+      {
+        title: "Executive dashboard",
+        domain: "Data Analyst",
+        detail: "Harbor & Co · Weekly leadership reporting.",
+        mark: "HC",
+        skills: ["Dashboards", "SQL", "Executive reporting", "Data visualization"],
+        price: "$6,500 budget",
+        time: "4 weeks",
+      },
+      {
+        title: "Growth reporting",
+        domain: "Data Analyst",
+        detail: "Northwind Labs · Funnel and retention analysis.",
+        mark: "NL",
+        skills: ["Funnels", "Retention", "SQL", "Reporting"],
+        price: "$5,800 budget",
+        time: "3 weeks",
+      },
+      {
+        title: "Warehouse model",
+        domain: "Data Analyst",
+        detail: "Lumen Pay · Metrics layer for finance data.",
+        mark: "LP",
+        skills: ["Data modeling", "SQL", "Warehouses", "Finance metrics"],
+        price: "$8,000 budget",
+        time: "5 weeks",
+      },
+      {
+        title: "Experiment readout",
+        domain: "Data Analyst",
+        detail: "Fieldnote · Test analysis for product changes.",
+        mark: "FN",
+        skills: ["Experiment analysis", "Statistics", "SQL", "Reporting"],
+        price: "$4,000 budget",
+        time: "2 weeks",
+      },
+      {
+        title: "Operations KPI pack",
+        domain: "Data Analyst",
+        detail: "Kite Health · Recurring operational reports.",
+        mark: "KH",
+        skills: ["KPI design", "Operational reporting", "SQL", "Dashboards"],
+        price: "$4,800 budget",
+        time: "3 weeks",
+      },
+    ],
+  },
+  {
+    id: "job-security",
+    label: "I want a Cyber Security role",
+    reply: "Five cyber security roles open for applications.",
+    results: [
+      {
+        title: "Web app security review",
+        domain: "Cyber Security Specialist",
+        detail: "Harbor & Co · Review before a public launch.",
+        mark: "HC",
+        skills: ["Application security", "OWASP", "Code review", "Reporting"],
+        price: "$6,000 budget",
+        time: "2 weeks",
+      },
+      {
+        title: "Cloud hardening",
+        domain: "Cyber Security Specialist",
+        detail: "Northwind Labs · Cloud and access review.",
+        mark: "NL",
+        skills: ["Cloud security", "IAM", "Access review", "Hardening"],
+        price: "$7,500 budget",
+        time: "3 weeks",
+      },
+      {
+        title: "Vulnerability assessment",
+        domain: "Cyber Security Specialist",
+        detail: "Lumen Pay · Assessment of a payments app.",
+        mark: "LP",
+        skills: ["Vulnerability assessment", "Payments apps", "Remediation", "Reporting"],
+        price: "$8,500 budget",
+        time: "3 weeks",
+      },
+      {
+        title: "Identity review",
+        domain: "Cyber Security Specialist",
+        detail: "Fieldnote · Sign-in and permissions review.",
+        mark: "FN",
+        skills: ["Identity", "Permissions", "Sign-in review", "Access control"],
+        price: "$5,500 budget",
+        time: "2 weeks",
+      },
+      {
+        title: "Risk assessment",
+        domain: "Cyber Security Specialist",
+        detail: "Kite Health · Control review for a product team.",
+        mark: "KH",
+        skills: ["Risk assessment", "Controls", "Product security", "Reporting"],
+        price: "$6,200 budget",
+        time: "3 weeks",
+      },
+    ],
+  },
+];
+
+const copy: Record<
+  Intent,
+  { prompts: PromptMatch[]; emptyNote: string }
+> = {
+  hire: {
+    prompts: hirePrompts,
+    emptyNote:
+      "Pick a prompt below. I can match a software project, a landing page, a data analyst, or a cyber security specialist.",
+  },
+  apply: {
+    prompts: jobPrompts,
+    emptyNote:
+      "Pick a prompt below. I can show software projects, landing page jobs, data analyst work, or cyber security roles.",
+  },
+};
+
+export function promptsFor(intent: Intent) {
+  return copy[intent].prompts;
+}
+
+export function emptyNoteFor(intent: Intent) {
+  return copy[intent].emptyNote;
+}
+
+export const demoEmail = "demo@sortitt.com";
+export const demoPassword = "Sortitt123";
+
+export function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+}
+
+export function loginHref(kind: "profile" | "job", title: string) {
+  const base = kind === "profile" ? "/profiles" : "/jobs";
+  return `/login?next=${encodeURIComponent(`${base}/${slugify(title)}`)}`;
+}
+
+export function safeNext(value: string | null) {
+  if (!value || !/^\/(profiles|jobs)\/[a-z0-9-]+$/.test(value)) return null;
+  return value;
+}
+
+export function findResult(kind: "profile" | "job", id: string) {
+  const lists = kind === "profile" ? hirePrompts : jobPrompts;
+  for (const prompt of lists) {
+    const card = prompt.results.find((result) => slugify(result.title) === id);
+    if (card) return card;
+  }
+  return undefined;
+}
+
+export function resultParams(kind: "profile" | "job") {
+  const lists = kind === "profile" ? hirePrompts : jobPrompts;
+  return lists.flatMap((prompt) =>
+    prompt.results.map((result) => ({ id: slugify(result.title) })),
+  );
+}
+
+export function matchPrompt(text: string, intent: Intent) {
+  const list = promptsFor(intent);
+  const query = text.toLowerCase();
+
+  if (query.includes("land")) {
+    return list.find((prompt) => prompt.id.includes("landing"));
+  }
+
+  if (query.includes("data") || query.includes("analy")) {
+    return list.find((prompt) => prompt.id.includes("data"));
+  }
+
+  if (query.includes("cyber") || query.includes("secur")) {
+    return list.find(
+      (prompt) => prompt.id.includes("cyber") || prompt.id.includes("security"),
+    );
+  }
+
+  if (
+    query.includes("software") ||
+    query.includes("project") ||
+    query.includes("app")
+  ) {
+    return list.find((prompt) => prompt.id.includes("software"));
+  }
+
+  return undefined;
+}
