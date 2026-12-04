@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { LogoMark } from "@/components/logo-mark";
 import type { Domain, ResultCard } from "@/data/prompts";
 
@@ -33,6 +33,10 @@ export function RecordPage({
   const [client, brief] = card.detail.split(" · ");
   const isJob = kind === "job";
   const [sent, setSent] = useState(false);
+  const [messaging, setMessaging] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [messages, setMessages] = useState<string[]>([]);
+  const recipient = isJob ? client : card.title;
 
   return (
     <div className="flex min-h-full flex-1 flex-col bg-white text-sortitt-ink">
@@ -83,7 +87,7 @@ export function RecordPage({
           </div>
         </dl>
 
-        <div className="mt-6">
+        <div className="mt-6 flex flex-wrap items-center gap-3">
           {sent ? (
             <p className="text-sm font-medium text-sortitt-ink">
               {isJob
@@ -99,7 +103,62 @@ export function RecordPage({
               {isJob ? "Apply" : "Hire"}
             </button>
           )}
+          <button
+            type="button"
+            onClick={() => setMessaging(true)}
+            className="inline-flex h-11 items-center rounded-full border border-sortitt-orange px-6 text-sm font-semibold text-sortitt-orange"
+          >
+            Message
+          </button>
         </div>
+
+        {messaging ? (
+          <section className="mt-6 rounded-2xl border border-sortitt-border p-4">
+            <h2 className="text-lg font-semibold">Message {recipient}</h2>
+            <div className="mt-4 flex flex-col gap-3">
+              <p className="max-w-md rounded-2xl rounded-tl-md bg-sortitt-soft px-4 py-3 text-sm leading-6">
+                {isJob
+                  ? `Thanks for looking at ${card.title}. Send a note and ${recipient} will reply here.`
+                  : `Hi, this is ${card.title}. Send a note and I will reply here.`}
+              </p>
+              {messages.map((message, index) => (
+                <p
+                  key={`${index}-${message}`}
+                  className="max-w-md self-end rounded-2xl rounded-tr-md bg-sortitt-dark px-4 py-3 text-sm leading-6 text-white"
+                >
+                  {message}
+                </p>
+              ))}
+            </div>
+            <form
+              className="mt-4 flex items-center gap-2"
+              onSubmit={(event: FormEvent) => {
+                event.preventDefault();
+                const text = draft.trim();
+                if (!text) return;
+                setMessages((current) => [...current, text]);
+                setDraft("");
+              }}
+            >
+              <label htmlFor="message-draft" className="sr-only">
+                Write a message
+              </label>
+              <input
+                id="message-draft"
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                placeholder={`Message ${recipient}`}
+                className="h-11 min-w-0 flex-1 rounded-full border border-sortitt-border bg-sortitt-soft px-4 text-sm outline-none focus:border-sortitt-orange"
+              />
+              <button
+                type="submit"
+                className="inline-flex h-11 items-center rounded-full bg-sortitt-orange px-5 text-sm font-semibold text-white"
+              >
+                Send
+              </button>
+            </form>
+          </section>
+        ) : null}
 
         <section className="mt-8">
           <h2 className="text-lg font-semibold">Skills</h2>
