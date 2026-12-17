@@ -109,6 +109,12 @@ export function ProposalHome() {
               Start Hiring
             </button>
             <Link
+              href="/decision"
+              className="inline-flex h-9 items-center rounded-full border border-white/20 px-4 text-sm font-medium text-white"
+            >
+              Credit
+            </Link>
+            <Link
               href="/login?mode=signup"
               className="inline-flex h-9 items-center rounded-full bg-sortitt-orange px-4 text-sm font-medium text-white"
             >
