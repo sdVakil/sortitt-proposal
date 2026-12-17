@@ -259,7 +259,7 @@ export function AcquisitionChat() {
                     bubble.from === "user" ? "bg-sortitt-dark text-white" : "bg-sortitt-soft text-sortitt-ink"
                   }`}
                 >
-                  {bubble.from === "bot" ? <p className="mb-1 text-xs font-medium text-sortitt-orange">Sortitt assistant</p> : null}
+                  {bubble.from === "bot" ? <p className="mb-1 text-xs font-medium text-sortitt-orange">Manageaze assistant</p> : null}
                   {bubble.text}
                 </div>
               </div>

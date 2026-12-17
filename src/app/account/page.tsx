@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import { AccountProfile } from "@/components/account-profile";
 
 export const metadata: Metadata = {
-  title: "Your profile · Sortitt",
-  description: "Your Sortitt profile.",
+  title: "Your profile · Manageaze",
+  description: "Your Manageaze profile.",
 };
 
 export default function AccountPage() {

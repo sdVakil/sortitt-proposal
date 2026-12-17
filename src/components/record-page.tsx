@@ -45,7 +45,7 @@ export function RecordPage({
           <Link href="/" className="flex items-center gap-2.5">
             <LogoMark />
             <span className="text-lg font-semibold tracking-tight text-white">
-              Sortitt
+              Manageaze
             </span>
           </Link>
         </div>
@@ -181,7 +181,7 @@ export function RecordPage({
           <p className="mt-3 text-base leading-7 text-sortitt-muted">
             {isJob
               ? `${card.title} is an open ${card.domain} role with ${client}. ${brief}`
-              : `${card.title} is a verified ${card.domain} on Sortitt. ${card.detail}`}
+              : `${card.title} is a verified ${card.domain} on Manageaze. ${card.detail}`}
           </p>
         </section>
 

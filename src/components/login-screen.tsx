@@ -66,7 +66,7 @@ export function LoginScreen() {
           <Link href="/" className="flex items-center gap-2.5">
             <LogoMark />
             <span className="text-lg font-semibold tracking-tight text-white">
-              Sortitt
+              Manageaze
             </span>
           </Link>
         </div>
@@ -193,7 +193,7 @@ export function LoginScreen() {
                 onClick={openSignup}
                 className="mt-6 inline-flex text-sm font-medium text-sortitt-orange"
               >
-                New to Sortitt? Sign up
+                New to Manageaze? Sign up
               </button>
             </>
           )}

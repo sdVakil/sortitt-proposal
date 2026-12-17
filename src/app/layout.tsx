@@ -9,7 +9,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "Sortitt",
+  title: "Manageaze",
   description:
     "Describe the work you need and meet five matched freelancer profiles.",
 };

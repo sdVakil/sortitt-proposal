@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import { ApplicationView } from "@/components/decision/application-view"
 
 export const metadata: Metadata = {
-  title: "Credit application · Sortitt",
+  title: "Credit application · Manageaze",
 }
 
 export default function ApplicationPage({ params }: { params: Promise<{ id: string }> }) {

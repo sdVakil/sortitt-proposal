@@ -3,7 +3,7 @@ import type { ReactNode } from "react"
 import { DecisionShell } from "@/components/decision/shell"
 
 export const metadata: Metadata = {
-  title: "Credit decision · Sortitt",
+  title: "Credit decision · Manageaze",
   description: "Chat-led credit application assessed by an in-memory decision engine.",
 }
 

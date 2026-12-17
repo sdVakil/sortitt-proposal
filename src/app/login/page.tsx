@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { LoginScreen } from "@/components/login-screen";
 
 export const metadata: Metadata = {
-  title: "Log in · Sortitt",
+  title: "Log in · Manageaze",
   description: "Sign in to open a freelancer profile or job description.",
 };
 

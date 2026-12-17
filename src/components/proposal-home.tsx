@@ -26,7 +26,7 @@ const modes: Record<
   hire: {
     label: "Hire a Freelancer",
     summary:
-      "Describe the work. Sortitt shows five freelancer profiles matched to it.",
+      "Describe the work. Manageaze shows five freelancer profiles matched to it.",
     chatLabel: "AI chat for hiring",
     greeting:
       "What do you need to hire? Pick a starting point and I will show five verified freelancers, with name and domain.",
@@ -35,7 +35,7 @@ const modes: Record<
   apply: {
     label: "Apply for a Job",
     summary:
-      "Tell Sortitt the work you want. The chat shows five open jobs you can apply for.",
+      "Tell Manageaze the work you want. The chat shows five open jobs you can apply for.",
     chatLabel: "AI chat for jobs",
     greeting:
       "What kind of job are you looking for? Pick a starting point and I will show five open roles.",
@@ -97,7 +97,7 @@ export function ProposalHome() {
           <a href="#chat" className="flex items-center gap-2.5">
             <LogoMark />
             <span className="text-lg font-semibold tracking-tight text-white">
-              Sortitt
+              Manageaze
             </span>
           </a>
           <div className="flex items-center gap-2">
@@ -182,13 +182,13 @@ export function ProposalHome() {
           </aside>
 
           <section
-            aria-label="Sortitt assistant"
+            aria-label="Manageaze assistant"
             className="rounded-3xl border border-sortitt-border bg-white shadow-[0_16px_50px_rgba(26,36,43,0.06)]"
           >
             <div className="flex items-center gap-3 border-b border-sortitt-border px-5 py-4 sm:px-6">
               <span className="h-2.5 w-2.5 rounded-full bg-sortitt-orange" />
               <div>
-                <p className="text-sm font-semibold">Sortitt assistant</p>
+                <p className="text-sm font-semibold">Manageaze assistant</p>
                 <p className="text-xs text-sortitt-muted">{mode.chatLabel}</p>
               </div>
             </div>

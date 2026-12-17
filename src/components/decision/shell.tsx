@@ -18,7 +18,7 @@ export function DecisionShell({ children }: { children: ReactNode }) {
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
           <Link href="/" className="flex items-center gap-2.5">
             <LogoMark />
-            <span className="text-lg font-semibold tracking-tight text-white">Sortitt</span>
+            <span className="text-lg font-semibold tracking-tight text-white">Manageaze</span>
           </Link>
           <nav className="flex items-center gap-1 text-sm">
             {links.map((link) => (

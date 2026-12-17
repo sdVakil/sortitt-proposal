@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const card = findResult("profile", id);
   return {
-    title: card ? `${card.title} · Sortitt` : "Freelancer profile · Sortitt",
+    title: card ? `${card.title} · Manageaze` : "Freelancer profile · Manageaze",
   };
 }
 

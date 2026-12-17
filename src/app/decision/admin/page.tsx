@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { AdminConsole } from "@/components/decision/admin-console"
 
 export const metadata: Metadata = {
-  title: "Credit configuration · Sortitt",
+  title: "Credit configuration · Manageaze",
 }
 
 export default function AdminPage() {

@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const prompt = kind === "profiles" || kind === "jobs" ? findPrompt(recordKind, id) : undefined;
   const title =
     kind === "jobs" ? "More job posts" : "More freelancer profiles";
-  return { title: prompt ? `${title} · Sortitt` : "Sortitt" };
+  return { title: prompt ? `${title} · Manageaze` : "Manageaze" };
 }
 
 export default async function BrowsePage({ params }: Props) {
@@ -48,7 +48,7 @@ export default async function BrowsePage({ params }: Props) {
           <Link href="/" className="flex items-center gap-2.5">
             <LogoMark />
             <span className="text-lg font-semibold tracking-tight text-white">
-              Sortitt
+              Manageaze
             </span>
           </Link>
         </div>

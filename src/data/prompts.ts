@@ -778,8 +778,8 @@ export function emptyNoteFor(intent: Intent) {
   return copy[intent].emptyNote;
 }
 
-export const demoEmail = "demo@sortitt.com";
-export const demoPassword = "Sortitt123";
+export const demoEmail = "demo@manageaze.com";
+export const demoPassword = "Manageaze123";
 
 export function slugify(value: string) {
   return value

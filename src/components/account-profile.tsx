@@ -34,7 +34,7 @@ export function AccountProfile() {
           <Link href="/" className="flex items-center gap-2.5">
             <LogoMark />
             <span className="text-lg font-semibold tracking-tight text-white">
-              Sortitt
+              Manageaze
             </span>
           </Link>
         </div>

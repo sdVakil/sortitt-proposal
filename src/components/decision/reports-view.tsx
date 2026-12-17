@@ -40,7 +40,7 @@ export function ReportsView() {
     const url = URL.createObjectURL(blob)
     const link = document.createElement("a")
     link.href = url
-    link.download = "sortitt-credit-report.csv"
+    link.download = "manageaze-credit-report.csv"
     link.click()
     URL.revokeObjectURL(url)
   }
