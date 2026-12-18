@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from "react"
 import { describeCondition, parameterMeta, questions } from "@/lib/decision/catalog"
-import { decisionApi, staffRole } from "@/lib/decision/client"
+import { decisionApi } from "@/lib/decision/client"
 import type {
   Applicant,
   AuditEntry,
@@ -18,7 +18,6 @@ import type {
   StageId,
 } from "@/lib/decision/types"
 import { DecisionCard } from "@/components/decision/decision-card"
-import { RoleBar } from "@/components/decision/role-bar"
 import { btnPrimary, btnSecondary, btnSmall, cardClass, fieldClass } from "@/components/decision/styles"
 
 type AdminData = {
@@ -116,31 +115,24 @@ export function AdminConsole() {
   const [tab, setTab] = useState<(typeof tabs)[number]>("Cohorts")
   const [data, setData] = useState<AdminData | null>(null)
   const [error, setError] = useState("")
-  const [role, setRole] = useState<Role>("maker")
+  const [role] = useState<Role>("admin")
   const [cohortForm, setCohortForm] = useState<CohortForm | null>(null)
   const [policyForm, setPolicyForm] = useState<PolicyForm | null>(null)
 
   const load = useCallback(async () => {
-    const next = await decisionApi<AdminData>("read", {}, staffRole())
+    const next = await decisionApi<AdminData>("read")
     setData(next)
     return next
   }, [])
 
   useEffect(() => {
-    setRole(staffRole())
     void load().catch((caught) => setError(caught instanceof Error ? caught.message : "Could not load configuration."))
-    const onRole = () => {
-      setRole(staffRole())
-      void load().catch((caught) => setError(caught instanceof Error ? caught.message : "Could not load configuration."))
-    }
-    window.addEventListener("decision-role", onRole)
-    return () => window.removeEventListener("decision-role", onRole)
   }, [load])
 
   async function run(action: string, payload?: unknown) {
     setError("")
     try {
-      await decisionApi(action, payload, staffRole())
+      await decisionApi(action, payload)
       await load()
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Request failed.")
@@ -161,7 +153,6 @@ export function AdminConsole() {
           live rule waits for checker approval, and earlier applications keep the version they were assessed with.
         </p>
       </div>
-      <RoleBar />
       {error ? <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p> : null}
       <div className="flex flex-wrap gap-2">
         {tabs.map((item) => (
@@ -689,7 +680,7 @@ function Simulation() {
     setBusy(true)
     setError("")
     try {
-      const response = await decisionApi<{ decision: Decision }>("simulate", { applicant, includeDrafts, usePending }, staffRole())
+      const response = await decisionApi<{ decision: Decision }>("simulate", { applicant, includeDrafts, usePending })
       setDecision(response.decision)
     } catch (caught) {
       setDecision(null)

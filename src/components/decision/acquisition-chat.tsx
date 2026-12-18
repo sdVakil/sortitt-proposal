@@ -1,12 +1,17 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type RefObject } from "react"
 import {
+  addressDocumentAsk,
+  customerQuestionKeys,
   examples,
+  fetchedQuestionKeys,
   introMessage,
   liveLookups,
   questionAsk,
   questions,
+  reviewMessage,
+  samaFetchMessage,
   sar,
   type Question,
 } from "@/lib/decision/catalog"
@@ -46,10 +51,16 @@ export function AcquisitionChat() {
   const [draft, setDraft] = useState("")
   const [error, setError] = useState("")
   const [session, setSession] = useState(0)
+  const [needFiles, setNeedFiles] = useState(false)
+  const [inReview, setInReview] = useState(false)
+  const [electricBill, setElectricBill] = useState("")
+  const [bankStatement, setBankStatement] = useState("")
   const token = useRef(0)
   const lock = useRef(false)
   const logRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const electricRef = useRef<HTMLInputElement>(null)
+  const bankRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     const current = token.current
@@ -84,6 +95,12 @@ export function AcquisitionChat() {
     setBusy(false)
     setDraft("")
     setError("")
+    setNeedFiles(false)
+    setInReview(false)
+    setElectricBill("")
+    setBankStatement("")
+    if (electricRef.current) electricRef.current.value = ""
+    if (bankRef.current) bankRef.current.value = ""
     setSession((value) => value + 1)
   }
 
@@ -95,6 +112,10 @@ export function AcquisitionChat() {
     setApplicationId(null)
     setDraft("")
     setError("")
+    setNeedFiles(false)
+    setInReview(false)
+    setElectricBill("")
+    setBankStatement("")
     const collected: Applicant = {}
     const items: Bubble[] = [{ id: `${current}-intro`, from: "bot", text: introMessage }]
     setBubbles(items)
@@ -105,7 +126,6 @@ export function AcquisitionChat() {
       if (token.current !== current) return
       const question = questions[index]
       if (preset[question.key] === undefined) break
-      if (question.bridge) items.push({ id: `${current}-bridge-${index}`, from: "bot", text: question.bridge })
       items.push({ id: `${current}-q-${index}`, from: "bot", text: questionAsk(question, collected) })
       const value = preset[question.key]
       collected[question.key] = value as never
@@ -135,12 +155,18 @@ export function AcquisitionChat() {
         return
       }
       if (!upcoming) break
+      if (question.key === "utilitiesOutstanding") {
+        items.push({ id: `${current}-files`, from: "bot", text: addressDocumentAsk })
+        setBubbles([...items])
+        setNeedFiles(true)
+        setBusy(false)
+        return
+      }
     }
 
     if (token.current !== current) return
     const next = questions.find((question) => collected[question.key] === undefined)
     if (next) {
-      if (next.bridge) items.push({ id: `${current}-next-bridge`, from: "bot", text: next.bridge })
       items.push({ id: `${current}-next`, from: "bot", text: questionAsk(next, collected) })
       setCursor(questions.indexOf(next))
       setBubbles([...items])
@@ -183,13 +209,25 @@ export function AcquisitionChat() {
         setBusy(false)
         return
       }
+      if (question.key === "utilitiesOutstanding") {
+        setTyping(true)
+        await delay(350)
+        if (token.current !== current) return
+        setBubbles((currentBubbles) => [
+          ...currentBubbles,
+          { id: `files-${current}`, from: "bot", text: addressDocumentAsk },
+        ])
+        setNeedFiles(true)
+        setTyping(false)
+        setBusy(false)
+        return
+      }
       const next = questions[cursor + 1]
       setTyping(true)
       await delay(350)
       if (token.current !== current) return
       setBubbles((currentBubbles) => [
         ...currentBubbles,
-        ...(next.bridge ? [{ id: `bridge-${current}-${cursor}`, from: "bot" as const, text: next.bridge }] : []),
         { id: `q-${current}-${cursor + 1}`, from: "bot" as const, text: questionAsk(next, nextApplicant) },
       ])
       setCursor(cursor + 1)
@@ -229,11 +267,76 @@ export function AcquisitionChat() {
     void answer(stored, display)
   }
 
+  async function submitFiles() {
+    if (!electricBill || !bankStatement) {
+      setError("Upload both an electric bill and a bank statement.")
+      return
+    }
+    if (lock.current) return
+    lock.current = true
+    const current = token.current
+    const nextApplicant = { ...applicant, electricBillName: electricBill, bankStatementName: bankStatement }
+    setApplicant(nextApplicant)
+    setBusy(true)
+    setError("")
+    setNeedFiles(false)
+    setBubbles((currentBubbles) => [
+      ...currentBubbles,
+      {
+        id: `files-user-${current}`,
+        from: "user",
+        text: `Electric bill: ${electricBill}. Bank statement: ${bankStatement}.`,
+      },
+    ])
+    try {
+      setTyping(true)
+      await delay(350)
+      if (token.current !== current) return
+      setBubbles((currentBubbles) => [
+        ...currentBubbles,
+        { id: `sama-${current}`, from: "bot", text: samaFetchMessage },
+      ])
+      setTyping(false)
+      const response = await fetch("/api/sama", { method: "POST" })
+      const fetched = (await response.json().catch(() => ({}))) as Partial<Applicant> & { error?: string }
+      if (!response.ok) throw new Error(fetched.error || "The SAMA record could not be fetched.")
+      if (token.current !== current) return
+      const assessedApplicant = { ...nextApplicant, ...fetched }
+      setApplicant(assessedApplicant)
+      const assessed = await decisionApi<AssessResponse>("assess", {
+        applicant: assessedApplicant,
+        phase: "final",
+      })
+      if (token.current !== current) return
+      if (assessed.continue) throw new Error("The application could not be submitted.")
+      setBubbles((currentBubbles) => [
+        ...currentBubbles,
+        { id: `review-${current}`, from: "bot", text: reviewMessage },
+      ])
+      setDecision(assessed.decision)
+      setApplicationId(assessed.applicationId)
+      setInReview(true)
+      setBusy(false)
+    } catch (caught) {
+      if (token.current !== current) return
+      setError(caught instanceof Error ? caught.message : "The SAMA record could not be fetched.")
+      setBusy(false)
+    } finally {
+      lock.current = false
+    }
+  }
+
   const question = questions[cursor]
   const calls = decision?.apiCalls ?? liveLookups(applicant)
   const spent = calls.filter((call) => call.status === "called").reduce((sum, call) => sum + call.cost, 0)
   const saved = calls.filter((call) => call.status === "skipped").reduce((sum, call) => sum + call.cost, 0)
-  const showExamples = !decision && !busy && !typing && bubbles.every((bubble) => bubble.from === "bot")
+  const showExamples = !decision && !inReview && !busy && !typing && bubbles.every((bubble) => bubble.from === "bot")
+  const customerQuestions = questions.filter((item) =>
+    (customerQuestionKeys as readonly string[]).includes(item.key),
+  )
+  const fetchedQuestions = questions.filter((item) =>
+    (fetchedQuestionKeys as readonly string[]).includes(item.key),
+  )
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
@@ -290,7 +393,7 @@ export function AcquisitionChat() {
                 ))}
               </div>
             ) : null}
-            {decision ? (
+            {decision || inReview ? (
               <button type="button" className={btnPrimary} onClick={restart}>
                 Start another application
               </button>
@@ -310,6 +413,30 @@ export function AcquisitionChat() {
                   </button>
                 ))}
               </div>
+            ) : needFiles ? (
+              <form
+                className="flex flex-col gap-3"
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  void submitFiles()
+                }}
+              >
+                <FilePick
+                  label="Electric bill"
+                  fileName={electricBill}
+                  inputRef={electricRef}
+                  onPick={setElectricBill}
+                />
+                <FilePick
+                  label="Bank statement"
+                  fileName={bankStatement}
+                  inputRef={bankRef}
+                  onPick={setBankStatement}
+                />
+                <button type="submit" className={btnPrimary} disabled={!electricBill || !bankStatement}>
+                  Continue
+                </button>
+              </form>
             ) : question.kind === "boolean" ? (
               <div className="flex gap-2">
                 <button type="button" className={btnPrimary} disabled={busy || typing} onClick={() => void answer(true, "Yes")}>
@@ -350,7 +477,12 @@ export function AcquisitionChat() {
           </div>
         </section>
 
-        {decision ? (
+        {inReview ? (
+          <p className="mt-6 rounded-3xl border border-sortitt-border bg-white p-5 text-sm text-sortitt-ink">
+            {reviewMessage}
+            {applicationId ? ` Reference ${applicationId}.` : ""}
+          </p>
+        ) : decision ? (
           <div className="mt-6">
             <DecisionCard decision={decision} applicant={applicant} applicationId={applicationId ?? undefined} />
           </div>
@@ -382,7 +514,7 @@ export function AcquisitionChat() {
         <section className="rounded-3xl border border-sortitt-border bg-white p-4">
           <h2 className="text-sm font-semibold">Collected so far</h2>
           <ul className="mt-3 space-y-2">
-            {questions.map((item) => {
+            {customerQuestions.map((item) => {
               const value = applicant[item.key]
               return (
                 <li key={item.key} className="flex justify-between gap-3 text-sm">
@@ -391,9 +523,64 @@ export function AcquisitionChat() {
                 </li>
               )
             })}
+            {fetchedQuestions.map((item) => {
+              const value = applicant[item.key]
+              if (value === undefined) return null
+              return (
+                <li key={item.key} className="flex justify-between gap-3 text-sm">
+                  <span className="text-sortitt-muted">{item.short}</span>
+                  <span className="text-right font-medium">{displayStored(item, value)}</span>
+                </li>
+              )
+            })}
+            <li className="flex justify-between gap-3 text-sm">
+              <span className="text-sortitt-muted">Electric bill</span>
+              <span className="max-w-[9rem] truncate text-right font-medium">{applicant.electricBillName ?? "—"}</span>
+            </li>
+            <li className="flex justify-between gap-3 text-sm">
+              <span className="text-sortitt-muted">Bank statement</span>
+              <span className="max-w-[9rem] truncate text-right font-medium">{applicant.bankStatementName ?? "—"}</span>
+            </li>
           </ul>
         </section>
       </aside>
+    </div>
+  )
+}
+
+function FilePick({
+  label,
+  fileName,
+  inputRef,
+  onPick,
+}: {
+  label: string
+  fileName: string
+  inputRef: RefObject<HTMLInputElement | null>
+  onPick: (name: string) => void
+}) {
+  return (
+    <div className="text-sm">
+      <span className="mb-1 block text-sortitt-muted">{label}</span>
+      <div className="flex flex-wrap items-center gap-3">
+        <input
+          ref={inputRef}
+          type="file"
+          accept=".pdf,image/*"
+          className="sr-only"
+          aria-hidden="true"
+          tabIndex={-1}
+          onChange={(event) => onPick(event.target.files?.[0]?.name ?? "")}
+        />
+        <button
+          type="button"
+          className="inline-flex h-10 items-center rounded-full border border-sortitt-border bg-white px-4 text-sm font-medium text-sortitt-ink"
+          onClick={() => inputRef.current?.click()}
+        >
+          Choose file
+        </button>
+        {fileName ? <span className="min-w-0 truncate text-sortitt-ink">{fileName}</span> : null}
+      </div>
     </div>
   )
 }

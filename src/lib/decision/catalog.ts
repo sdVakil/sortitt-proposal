@@ -16,7 +16,7 @@ export const stages: {
     id: "identity",
     label: "Identity check",
     cost: 1,
-    detail: "Age, nationality, and whether you are inside Saudi Arabia.",
+    detail: "Age, nationality, and whether you are a resident in Saudi Arabia.",
   },
   {
     id: "employment",
@@ -232,7 +232,6 @@ export type Question = {
   kind: "number" | "choice" | "boolean"
   short: string
   ask: string | ((applicant: Applicant) => string)
-  bridge?: string
   options?: { value: string; label: string }[]
   unit?: "years" | "sar" | "score"
   min: number
@@ -265,8 +264,8 @@ export const questions: Question[] = [
     key: "insideKsa",
     stage: "identity",
     kind: "boolean",
-    short: "Inside Saudi Arabia",
-    ask: "Are you currently inside Saudi Arabia?",
+    short: "Resident in Saudi Arabia",
+    ask: "Are you currently a resident in Saudi Arabia?",
     min: 0,
     max: 0,
   },
@@ -276,8 +275,6 @@ export const questions: Question[] = [
     kind: "choice",
     short: "Employment type",
     ask: "Which of these describes your work?",
-    bridge:
-      "Identity check passed. I can ask about your work now. I still have not called the credit bureau.",
     options: employmentOptions,
     min: 0,
     max: 0,
@@ -331,8 +328,6 @@ export const questions: Question[] = [
     short: "Utility bills",
     unit: "sar",
     ask: "How much do you currently owe on utility bills, in SAR? Enter 0 if nothing is outstanding.",
-    bridge:
-      "Employment check passed. Next I need utility bills, bounced cheques, and court judgements.",
     min: 0,
     max: 10000000,
     integer: true,
@@ -363,8 +358,6 @@ export const questions: Question[] = [
     kind: "choice",
     short: "Credit history",
     ask: "How would you describe your credit history over the last 12 months?",
-    bridge:
-      "Obligation checks passed. The last step is the credit bureau. This is the costly lookup, so I only call it after the earlier rules pass.",
     options: creditOptions,
     min: 0,
     max: 0,
@@ -408,8 +401,37 @@ export function questionAsk(question: Question, applicant: Applicant) {
 }
 
 export function fieldLabel(field: keyof Applicant) {
+  if (field === "electricBillName") return "Electric bill"
+  if (field === "bankStatementName") return "Bank statement"
   return questions.find((question) => question.key === field)?.short ?? field
 }
+
+export const addressDocumentAsk =
+  "Please upload an electric bill and a bank statement so I can confirm your address."
+
+export const samaFetchMessage = "Your record is being fetched from SAMA."
+
+export const reviewMessage = "Your application is in review."
+
+export const customerQuestionKeys = [
+  "age",
+  "nationality",
+  "insideKsa",
+  "employmentType",
+  "industry",
+  "employmentDurationMonths",
+  "salaryMonthly",
+  "utilitiesOutstanding",
+] as const
+
+export const fetchedQuestionKeys = [
+  "bouncedCheque",
+  "courtJudgement",
+  "creditHistory12m",
+  "currentCredit",
+  "existingMonthlyObligations",
+  "samaScore",
+] as const
 
 export const introMessage =
   "I'll take this application one question at a time. If an early answer fails a hard rule, I stop and skip the later paid checks."

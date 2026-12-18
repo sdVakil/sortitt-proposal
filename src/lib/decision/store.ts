@@ -24,7 +24,7 @@ const memoryKey = "__sortittDecisionDb"
 const roles = new Set<Role>(["applicant", "viewer", "maker", "checker", "admin"])
 
 const permissions: Record<Role, string[]> = {
-  applicant: ["assess", "simulate", "application"],
+  applicant: ["assess", "simulate", "sama"],
   viewer: ["read", "report", "application", "simulate"],
   maker: ["read", "report", "application", "simulate", "assess", "draft", "submit", "clone"],
   checker: ["read", "report", "application", "simulate", "assess", "approve", "reject", "lifecycle"],
@@ -34,12 +34,14 @@ const permissions: Record<Role, string[]> = {
     "application",
     "simulate",
     "assess",
+    "sama",
     "draft",
     "submit",
     "clone",
     "approve",
     "reject",
     "lifecycle",
+    "review",
     "reset",
   ],
 }
@@ -332,11 +334,30 @@ function validateApplicant(value: unknown): Applicant {
     if (typeof raw !== "string" || !raw.trim()) throw new Error(`${question.short} is missing.`)
     Object.assign(applicant, { [question.key]: raw.trim() })
   }
+  for (const key of ["electricBillName", "bankStatementName"] as const) {
+    const raw = row[key]
+    if (typeof raw === "string" && raw.trim()) applicant[key] = raw.trim()
+  }
   return applicant
 }
 
 function today() {
   return new Date().toISOString().slice(0, 10)
+}
+
+function pick<T>(items: T[]) {
+  return items[Math.floor(Math.random() * items.length)]
+}
+
+function randomSamaRecord() {
+  return {
+    bouncedCheque: pick(["none", "settled", "unpaid"] as const),
+    courtJudgement: pick(["none", "settled", "unsettled"] as const),
+    creditHistory12m: pick(["none", "dpd30", "dpd60", "dpd90"] as const),
+    currentCredit: pick(["clean", "acceptable", "restricted"] as const),
+    existingMonthlyObligations: Math.floor(Math.random() * 4001),
+    samaScore: 400 + Math.floor(Math.random() * 451),
+  }
 }
 
 function assess(database: Database, applicant: Applicant, phase: "gate" | "final", save: boolean, actor: Role, options?: {
@@ -372,6 +393,8 @@ function assess(database: Database, applicant: Applicant, phase: "gate" | "final
     createdAt: new Date().toISOString(),
     applicant: structuredClone(applicant),
     decision: result.decision,
+    reviewStatus: applicant.samaScore === undefined ? "declined" : "in_review",
+    reviewedAt: null,
     cohortSnapshot: cohort
       ? {
           name: cohort.name,
@@ -435,6 +458,28 @@ export function handleAction(action: string, payload: unknown, roleValue: string
         const found = database.applications.find((item) => item.id === id)
         if (!found) return fail(404, "Application not found.")
         return ok(found)
+      }
+      case "applications": {
+        if (!allow(role, "review")) return fail(403, "This role cannot review applications.")
+        return ok(database.applications)
+      }
+      case "reviewApplication": {
+        if (!allow(role, "review")) return fail(403, "This role cannot review applications.")
+        const row = asRecord(payload)
+        const id = text(row.id, "Application")
+        const outcome = row.outcome === "rejected" || row.outcome === "referred" ? row.outcome : null
+        if (!outcome) return fail(400, "Review must reject or refer the application.")
+        const found = database.applications.find((item) => item.id === id)
+        if (!found) return fail(404, "Application not found.")
+        if (found.reviewStatus !== "in_review") return fail(409, "This application is no longer waiting for review.")
+        found.reviewStatus = outcome
+        found.reviewedAt = new Date().toISOString()
+        audit(database, role, "review", "application", id, `${id} ${outcome}.`)
+        return ok(found)
+      }
+      case "sama": {
+        if (!allow(role, "sama")) return fail(403, "This role cannot fetch a SAMA record.")
+        return ok(randomSamaRecord())
       }
       case "assess": {
         if (!allow(role, "assess")) return fail(403, "This role cannot assess applications.")

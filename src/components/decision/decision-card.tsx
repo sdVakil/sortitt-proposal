@@ -5,6 +5,7 @@ import { useState } from "react"
 import { percent, sar } from "@/lib/decision/catalog"
 import { decisionApi } from "@/lib/decision/client"
 import type { Applicant, Decision } from "@/lib/decision/types"
+import { useDecisionRole } from "@/components/decision/role-context"
 import { btnSecondary, fieldClass } from "@/components/decision/styles"
 
 const tone = {
@@ -33,6 +34,7 @@ export function DecisionCard({
   applicationId?: string
   allowWhatIf?: boolean
 }) {
+  const role = useDecisionRole()
   return (
     <section className="rounded-3xl border border-sortitt-border bg-white p-5">
       <div className="flex flex-wrap items-center gap-3">
@@ -42,10 +44,12 @@ export function DecisionCard({
         {decision.cohortName ? (
           <span className="text-sm font-medium text-sortitt-ink">{decision.cohortName}</span>
         ) : null}
-        {applicationId ? (
+        {applicationId && role === "admin" ? (
           <Link href={`/decision/applications/${applicationId}`} className="text-sm font-medium text-sortitt-orange">
             {applicationId}
           </Link>
+        ) : applicationId ? (
+          <span className="text-sm font-medium text-sortitt-ink">{applicationId}</span>
         ) : null}
       </div>
       <p className="mt-3 text-sm leading-6 text-sortitt-muted">{decision.summary}</p>

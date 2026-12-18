@@ -2,6 +2,8 @@ export type Role = "applicant" | "viewer" | "maker" | "checker" | "admin"
 
 export type Outcome = "approve" | "refer" | "decline"
 
+export type ReviewStatus = "in_review" | "rejected" | "referred" | "declined"
+
 export type StageId = "identity" | "employment" | "obligations" | "bureau"
 
 export type CohortStatus =
@@ -40,11 +42,16 @@ export type Applicant = {
   courtJudgement?: JudgementStatus
   insideKsa?: boolean
   utilitiesOutstanding?: number
+  electricBillName?: string
+  bankStatementName?: string
   samaScore?: number
   existingMonthlyObligations?: number
 }
 
-export type ParameterKey = Exclude<keyof Applicant, "existingMonthlyObligations">
+export type ParameterKey = Exclude<
+  keyof Applicant,
+  "existingMonthlyObligations" | "electricBillName" | "bankStatementName"
+>
 
 export type RuleCore = {
   parameter: ParameterKey
@@ -191,6 +198,8 @@ export type ApplicationRecord = {
   createdAt: string
   applicant: Applicant
   decision: Decision
+  reviewStatus: ReviewStatus
+  reviewedAt: string | null
   cohortSnapshot: CohortDraft | null
   policySnapshot: PolicyDraft | null
 }

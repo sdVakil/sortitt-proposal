@@ -3,10 +3,9 @@
 import Link from "next/link"
 import { useCallback, useEffect, useState } from "react"
 import { percent, sar } from "@/lib/decision/catalog"
-import { decisionApi, staffRole } from "@/lib/decision/client"
+import { decisionApi } from "@/lib/decision/client"
 import { reportCsv } from "@/lib/decision/report"
 import type { Report } from "@/lib/decision/types"
-import { RoleBar } from "@/components/decision/role-bar"
 import { btnSecondary, cardClass } from "@/components/decision/styles"
 
 const employmentLabels: Record<string, string> = {
@@ -21,17 +20,12 @@ export function ReportsView() {
   const [error, setError] = useState("")
 
   const load = useCallback(async () => {
-    const next = await decisionApi<Report>("report", {}, staffRole())
+    const next = await decisionApi<Report>("report")
     setReport(next)
   }, [])
 
   useEffect(() => {
     void load().catch((caught) => setError(caught instanceof Error ? caught.message : "Could not load reports."))
-    const onRole = () => {
-      void load().catch((caught) => setError(caught instanceof Error ? caught.message : "Could not load reports."))
-    }
-    window.addEventListener("decision-role", onRole)
-    return () => window.removeEventListener("decision-role", onRole)
   }, [load])
 
   function download() {
@@ -59,7 +53,6 @@ export function ReportsView() {
           Export CSV
         </button>
       </div>
-      <RoleBar />
       {error ? <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p> : null}
       {!report ? <p className="text-sm text-sortitt-muted">Loading reports…</p> : null}
       {report ? (
